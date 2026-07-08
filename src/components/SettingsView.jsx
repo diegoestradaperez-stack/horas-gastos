@@ -27,6 +27,8 @@ async function exportBackup() {
 export default function SettingsView({ anchor }) {
   const [periodStart, setPeriodStart] = useState(anchor)
   const [status, setStatus] = useState('')
+  const [pasteOpen, setPasteOpen] = useState(false)
+  const [pasteText, setPasteText] = useState('')
   const fileRef = useRef(null)
 
   async function savePeriodStart() {
@@ -34,23 +36,20 @@ export default function SettingsView({ anchor }) {
     setStatus('Fecha de período guardada.')
   }
 
-  async function importBackup(e) {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
+  async function importData(text) {
     let data
     try {
-      data = JSON.parse(await file.text())
+      data = JSON.parse(text)
     } catch {
-      alert('El archivo no es un JSON válido.')
+      alert('El contenido no es un JSON válido. Asegúrate de copiar/seleccionar el respaldo completo.')
       return
     }
     if (data.app !== 'horas-gastos' || !Array.isArray(data.workdays) || !Array.isArray(data.expenses)) {
-      alert('El archivo no parece ser un respaldo de esta app.')
+      alert('Esto no parece ser un respaldo de esta app.')
       return
     }
     const ok = window.confirm(
-      `Este respaldo tiene ${data.workdays.length} jornadas y ${data.expenses.length} gastos.\n\nImportar REEMPLAZARÁ toda la data actual. ¿Continuar?`
+      `Este respaldo tiene ${data.workdays.length} días de horas y ${data.expenses.length} gastos.\n\nImportar REEMPLAZARÁ toda la data actual. ¿Continuar?`
     )
     if (!ok) return
     await db.transaction('rw', db.settings, db.workdays, db.expenses, async () => {
@@ -61,7 +60,16 @@ export default function SettingsView({ anchor }) {
         db.expenses.bulkPut(data.expenses),
       ])
     })
+    setPasteText('')
+    setPasteOpen(false)
     setStatus('Respaldo importado correctamente.')
+  }
+
+  async function importBackup(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    await importData(await file.text())
   }
 
   return (
@@ -102,13 +110,27 @@ export default function SettingsView({ anchor }) {
           >
             Importar respaldo
           </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={importBackup}
-          />
+          <input ref={fileRef} type="file" hidden onChange={importBackup} />
+          <button className="btn btn-small" onClick={() => setPasteOpen(!pasteOpen)}>
+            ¿Problemas con el archivo? Pega el texto aquí
+          </button>
+          {pasteOpen && (
+            <div className="paste-import">
+              <textarea
+                rows={5}
+                placeholder='Pega aquí el contenido del respaldo (empieza con {"app":"horas-gastos"…)'
+                value={pasteText}
+                onChange={(e) => setPasteText(e.target.value)}
+              />
+              <button
+                className="btn btn-primary"
+                disabled={!pasteText.trim()}
+                onClick={() => importData(pasteText)}
+              >
+                Importar texto pegado
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

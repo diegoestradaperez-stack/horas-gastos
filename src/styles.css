@@ -525,6 +525,24 @@ body {
   gap: 10px;
 }
 
+.paste-import {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.paste-import textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 14px;
+  font-family: ui-monospace, Menlo, monospace;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  resize: vertical;
+}
+
 .status-ok {
   color: var(--primary);
   font-weight: 600;
