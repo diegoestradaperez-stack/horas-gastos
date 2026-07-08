@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "horas-gastos",
+      "runtimeExecutable": "/Users/diegoestrada/.local/node/bin/npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "/Users/diegoestrada/Claude code/horas-gastos",
+      "env": { "PATH": "/Users/diegoestrada/.local/node/bin:/usr/bin:/bin" },
+      "port": 5173
+    }
+  ]
+}
